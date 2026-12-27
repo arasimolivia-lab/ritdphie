@@ -1,0 +1,15 @@
+One-time setup, about 10 minutes. Use a chapter-owned personal Gmail account
+(school accounts often block public sharing), so it survives officer turnover.
+
+1. Go to script.google.com and click New project.
+2. Replace everything in Code.gs with the Code.gs from this folder.
+3. Change 'change-me' on line 2 to a long passcode.
+4. Click + beside Files, choose HTML, name it Form, and paste in Form.html.
+5. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
+6. Approve the permissions. Google warns that the app is unverified because it is your own.
+7. Copy the web app URL (ends in /exec).
+8. In the website's config.js, paste it into editorUrl. Upload the site once.
+
+Officers edit at:  <your web app URL>?edit=1   (bookmark it, and share the passcode privately)
+
+If you change Code.gs or Form.html later: Deploy > Manage deployments > Edit > New version.

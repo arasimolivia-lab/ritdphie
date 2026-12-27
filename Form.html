@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><base target="_top"><style>
+body{font:16px/1.5 sans-serif;color:#250838;background:#d9c0f0;margin:0;padding:16px}
+main{max-width:560px;margin:auto}h1,h2{color:#52108a;font-family:Georgia,serif}
+form{background:#fff;padding:18px;border-radius:8px;margin-bottom:16px}
+label{display:block;font-weight:700;margin:10px 0}input,select{display:block;box-sizing:border-box;width:100%;padding:9px;font:inherit;border:2px solid #52108a;border-radius:6px}
+button{background:#52108a;color:#fff;border:0;border-radius:99px;padding:11px 22px;font-weight:700;cursor:pointer;margin:4px 6px 0 0}
+#status{position:sticky;bottom:0;background:#52108a;color:#fff;padding:10px;border-radius:8px}#status:empty{display:none}
+</style></head><body><main>
+<h1>Update the website</h1>
+<label>Passcode<input id="pass" type="password"></label>
+<form id="dues"><h2>Dues</h2><p>Leave a box blank to keep what is there.</p>
+<label>Academic year<input name="year" placeholder="2027-2028"></label>
+<label>First term name<input name="fallName" placeholder="Fall 2027"></label><label>First term amount<input name="fall" placeholder="$000.00"></label>
+<label>Second term name<input name="springName" placeholder="Spring 2028"></label><label>Second term amount<input name="spring" placeholder="$000.00"></label>
+<label>New member dues<input name="newMember" placeholder="$000"></label><button>Save dues</button></form>
+<form id="photo"><h2>Photos</h2><label>Which photo<select name="slot"><option value="sisterhood4">Home: top photo</option><option value="sisterhood1">Home: gallery 1</option><option value="sisterhood2">Home: gallery 2</option><option value="sisterhood3">Home: gallery 3</option><option value="sisterhood5">Home: gallery 4</option><option value="service2">Philanthropy: top photo</option><option value="service1">Philanthropy: gallery 1</option><option value="service3">Philanthropy: gallery 2</option><option value="fives3">5 S’s: top photo</option><option value="fives1">5 S’s: gallery 1</option><option value="fives2">5 S’s: gallery 2</option><option value="fives4">5 S’s: gallery 3</option><option value="recruitment5">Recruitment: top photo</option><option value="recruitment2">Recruitment: gallery 1</option><option value="recruitment6">Recruitment: gallery 2</option><option value="recruitment7">Recruitment: gallery 3</option><option value="recruitment9">Recruitment: gallery 4</option><option value="aboutus2">Our Story: top photo</option><option value="aboutus1">Our Story: gallery 1</option><option value="aboutus3">Our Story: gallery 2</option><option value="aboutus4">Our Story: gallery 3</option></select></label>
+<label>New picture (JPG or PNG)<input name="file" type="file" accept="image/jpeg,image/png"></label>
+<button>Upload photo</button><button type="button" id="restore">Put the original back</button></form>
+<form id="event"><h2>Add an event</h2><label>Name<input name="title" required></label><label>Date<input name="date" type="date" required></label>
+<label>Time<input name="time" placeholder="6:00 - 7:30 PM" required></label><label>Place<input name="place"></label><button>Add event</button></form>
+<form id="remove"><h2>Remove an event</h2><label>Event<select name="which"></select></label><button>Remove</button></form>
+<p id="status" role="status"></p></main><script>
+var $=function(i){return document.getElementById(i)};
+function say(t){$('status').textContent=t}
+function list(d){var s=$('remove').which;s.textContent='';d.events.forEach(function(e){var o=document.createElement('option');o.value=e.date+' '+e.title;o.textContent=e.date+' · '+e.title;s.append(o)})}
+function send(change,form){say('Saving...');google.script.run.withSuccessHandler(function(d){list(d);if(form)form.reset();say('Saved. Reload the website to see it.')})
+ .withFailureHandler(function(e){say(e.message)}).save($('pass').value,change)}
+google.script.run.withSuccessHandler(list).read();
+$('dues').onsubmit=function(e){e.preventDefault();var o={};new FormData(this).forEach(function(v,k){o[k]=v.trim()});send({dues:o},this)};
+$('event').onsubmit=function(e){e.preventDefault();var o={};new FormData(this).forEach(function(v,k){o[k]=v.trim()});send({event:o},this)};
+$('remove').onsubmit=function(e){e.preventDefault();if(this.which.value)send({remove:this.which.value})};
+$('restore').onclick=function(){send({restore:$('photo').slot.value})};
+$('photo').onsubmit=function(e){e.preventDefault();var f=this,file=f.file.files[0];if(!file){say('Choose a picture first.');return}
+ say('Preparing photo...');var img=new Image();
+ img.onload=function(){var k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
+  send({photo:{slot:f.slot.value,base64:c.toDataURL('image/jpeg',.85).split(',')[1]}},f)};
+ img.onerror=function(){say('That file could not be read. Use a JPG or PNG.')};
+ img.src=URL.createObjectURL(file)};
+</script></body></html>
